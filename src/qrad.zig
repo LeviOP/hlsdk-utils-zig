@@ -491,8 +491,8 @@ fn clipWinding(
     dist: f32,
 ) !struct { Winding, Winding } {
     const n = in.items.len;
-    var dists = [_]f32{0} ** (MAX_POINTS_ON_WINDING + 4);
-    var sides = [_]Side{.on} ** (MAX_POINTS_ON_WINDING + 4);
+    var dists: [MAX_POINTS_ON_WINDING + 4]f32 = @splat(0);
+    var sides: [MAX_POINTS_ON_WINDING + 4]Side = @splat(.on);
     var counts = [3]usize{ 0, 0, 0 };
 
     for (in.items, 0..) |p, i| {

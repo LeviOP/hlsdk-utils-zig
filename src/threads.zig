@@ -28,7 +28,7 @@ pub fn runThreadsOnIndividual(
     const ReturnType = FnInfo.return_type.?;
     const returns_error = @typeInfo(ReturnType) == .error_union;
 
-    const IndexType = FnInfo.params[FnInfo.params.len - 1].type.?;
+    const IndexType = FnInfo.param_types[FnInfo.param_types.len - 1].?;
     const WorkcountType = @TypeOf(workcount);
 
     comptime {
@@ -79,7 +79,7 @@ pub fn runThreadsOn(
                         if (@errorReturnTrace()) |trace| {
                             std.debug.dumpStackTrace(&.{
                                 .return_addresses = trace.instruction_addresses[0..trace.index],
-                                .skipped = .none
+                                .skipped = .none,
                             });
                         }
                     }

@@ -122,17 +122,8 @@ pub fn init(allocator: std.mem.Allocator, io: std.Io, filename: []const u8) !Bsp
     const cwd = Io.Dir.cwd();
 
     const bytes = cwd.readFileAlloc(io, filename, allocator, .unlimited) catch |err| {
-        const open_err_ints = comptime blk: {
-            const set = @typeInfo(std.Io.File.OpenError).error_set.?;
-            var ints: [set.len]anyerror = undefined;
-            for (set, 0..) |member, i| {
-                ints[i] = @field(std.Io.File.OpenError, member.name);
-            }
-            break :blk ints;
-        };
-
-        inline for (open_err_ints) |open_err| {
-            if (err == open_err) {
+        inline for (@typeInfo(std.Io.File.OpenError).error_set.error_names.?) |name| {
+            if (err == @field(anyerror, name)) {
                 return qError("Error opening {s}: {s}", .{ filename, @errorName(err) }, err);
             }
         }
