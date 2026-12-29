@@ -2497,11 +2497,11 @@ pub fn readLightFile(allocator: std.mem.Allocator, io: std.Io, state: *State, fi
                 } else {
                     std.debug.print("Warning: Redundant '{s}' def in '{s}' AND '{s}'!\n", .{ existing.name, existing.filename, filename });
                 }
+                allocator.free(existing.filename);
+                existing.value = .{ r, g, b };
+                existing.filename = new_filename;
+                break;
             }
-            allocator.free(existing.filename);
-            existing.value = .{ r, g, b };
-            existing.filename = new_filename;
-            break;
         } else {
             try texlights.append(allocator, .{
                 .name = texlight,
