@@ -1384,6 +1384,7 @@ fn buildFacelights(allocator: std.mem.Allocator, state: *State, bsp: *const Bsp,
     try calcFaceVectors(bsp, &l);
     try calcFaceExtents(bsp, &l);
     try calcPoints(allocator, state, bsp, &l);
+    defer allocator.free(l.surf_points);
 
     const lightmap_width = l.texsize[0] + 1;
     const lightmap_height = l.texsize[1] + 1;
