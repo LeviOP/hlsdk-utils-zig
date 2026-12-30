@@ -2392,9 +2392,6 @@ pub fn deleteDirectLights(allocator: std.mem.Allocator, state: *State) void {
 }
 
 pub fn radWorld(allocator: std.mem.Allocator, state: *State, bsp: *Bsp) !void {
-    state.directlights = try createDirectLights(allocator, state, bsp);
-    errdefer deleteDirectLights(allocator, state);
-
     state.facelight = try allocator.alloc(Facelight, bsp.faces.len);
     @memset(state.facelight, .{});
     defer {
@@ -2403,9 +2400,13 @@ pub fn radWorld(allocator: std.mem.Allocator, state: *State, bsp: *Bsp) !void {
         }
         allocator.free(state.facelight);
     }
-    try runThreadsOnIndividual(allocator, state.numthreads, @as(u16, @intCast(bsp.faces.len)), buildFacelights, .{ allocator, state, bsp });
 
-    deleteDirectLights(allocator, state);
+    {
+        state.directlights = try createDirectLights(allocator, state, bsp);
+        defer deleteDirectLights(allocator, state);
+
+        try runThreadsOnIndividual(allocator, state.numthreads, @as(u16, @intCast(bsp.faces.len)), buildFacelights, .{ allocator, state, bsp });
+    }
 
     if (state.numbounce > 0) {
         try makeAllScales(allocator, state, bsp);
